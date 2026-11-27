@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es" ng-app="ejemplosApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agendar cita - MEDICOM</title>
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/animate.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <script src="js/angular.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/agendar.js"></script>
+  
+</head>
+<body ng-controller="mainCtrl">
+
+   <nav class="menu-medicom">
+    <div class="menu-contenedor">
+      <a href="index.html#inicio"><img src="img/logo.png" alt="MEDICOM" class="menu-logo"></a>
+
+      <ul class="menu-lista">
+        <li><a href="index.html#inicio">Inicio</a></li>
+
+        <li class="menu-item">
+          <a href="index.html#servicios">Servicios &#9662;</a>
+          <ul class="menu-desplegable">
+            <li><a href="index.html#servicios">Urgencias</a></li>
+            <li><a href="index.html#servicios">Imagenología</a></li>
+            <li><a href="index.html#servicios">Laboratorio</a></li>
+            <li><a href="index.html#servicios">Medicina general</a></li>
+            <li class="menu-item">
+              <a href="especialidades.html">Especialidades &#9656;</a>
+              <ul class="menu-submenu">
+                <li><a href="especialidad.html?nombre=Neurología">Neurología</a></li>
+                <li><a href="especialidad.html?nombre=Traumatología y Ortopedia">Traumatología y Ortopedia</a></li>
+                <li><a href="especialidad.html?nombre=Cardiología">Cardiología</a></li>
+                <li><a href="especialidad.html?nombre=Pediatría">Pediatría</a></li>
+                <li><a href="especialidad.html?nombre=Nutrición">Nutrición</a></li>
+                <li><a href="especialidad.html?nombre=Cirugía Maxilofacial">Cirugía Maxilofacial</a></li>
+                <li><a href="especialidad.html?nombre=Cirugía Plástica">Cirugía Plástica</a></li>
+                <li><a href="especialidad.html?nombre=Psiquiatría">Psiquiatría</a></li>
+                <li><a href="especialidades.html">Ver todas las especialidades</a></li>
+              </ul>
+            </li>
+            <li><a href="catalogo.html">Catálogo y precios</a></li>
+          </ul>
+        </li>
+
+        <li><a href="agendar.html">Agendar citas</a></li>
+        <li><a href="cambiar_cita.html">Mi cita</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="nosotros.html">Nosotros</a></li>
+        <li><a href="nosotros.html#ubicacion">Ubicación</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+        <li><a href="login.html" class="menu-admin"><i class="fa fa-lock"></i> Administración</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="hero-imagen hero-agendar">
+    <h1>Agenda tu cita</h1>
+    <p>Elige tu servicio, fecha y horario en pocos pasos.</p>
+  </div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+
+        <!-- Confirmación -->
+        <div class="card shadow text-center animate__animated animate__bounceIn" ng-show="confirmacion">
+          <div class="card-body p-4">
+            <h4 class="text-success">¡Cita confirmada!</h4>
+            <p class="mb-1">Tu folio es</p>
+            <h2 class="folio">{{confirmacion.folio}}</h2>
+            <p>{{confirmacion.servicio}}<br>{{confirmacion.fecha}} a las {{confirmacion.hora}}</p>
+            <p class="text-muted">Guarda tu folio y tu dato de contacto: los necesitarás para consultar o cambiar tu cita.</p>
+            <p><a href="cambiar_cita.html">¿Necesitas cambiar tu cita?</a></p>
+            <button class="btn btn-primary" ng-click="nueva()">Agendar otra cita</button>
+          </div>
+        </div>
+
+        <!-- Formulario -->
+        <div ng-hide="confirmacion">
+
+          <div class="alert alert-danger animate__animated animate__shakeX" ng-show="mensaje">{{mensaje}}</div>
+
+          <div class="card shadow mb-4">
+            <div class="card-body">
+              <form ng-submit="confirmar()">
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label>Especialidad</label>
+                    <select class="form-select" ng-model="especialidad"
+                            ng-options="e for e in especialidades" ng-change="cambiaEspecialidad()">
+                      <option value="">Todas</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label>Servicio</label>
+                    <select class="form-select" ng-model="servicioId"
+                            ng-options="s.id as s.nombre for s in servicios | filter:delEspecialidad"
+                            ng-change="cargarHorarios()">
+                      <option value="">Elige un servicio</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div ng-show="servicioId">
+                  <p class="text-muted" ng-show="fechas.length == 0">
+                    Este servicio no tiene horarios libres por ahora.
+                  </p>
+
+                  <div class="mb-3" ng-show="fechas.length > 0">
+                    <label>Fecha</label>
+                    <select class="form-select" ng-model="fecha" ng-options="f for f in fechas"
+                            ng-change="elegirFecha()">
+                      <option value="">Elige una fecha</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3" ng-show="fecha">
+                    <label>Horario</label><br>
+                    <button type="button" class="btn btn-outline-primary me-2 mb-2"
+                            ng-repeat="h in horarios | filter:{fecha: fecha}:true"
+                            ng-class="{'active': horaElegida.id == h.id}"
+                            ng-click="elegir(h)">{{h.hora.substring(0, 5)}}</button>
+                  </div>
+                </div>
+
+                <div ng-show="horaElegida">
+                  <hr>
+                  <div class="mb-3">
+                    <label>Nombre</label>
+                    <input type="text" class="form-control" ng-model="datos.nombre" maxlength="100">
+                  </div>
+                  <div class="mb-3">
+                    <label>Correo o teléfono de prueba</label>
+                    <input type="text" class="form-control" ng-model="datos.contacto" maxlength="100">
+                    <small class="text-muted">Usa datos ficticios. No escribas síntomas ni datos médicos.</small>
+                  </div>
+                  <button type="submit" class="btn btn-primary w-100">Confirmar cita</button>
+                </div>
+
+              </form>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+    <footer class="medicom-footer">
+    <div class="footer-container">
+
+      <div class="footer-col brand-col">
+        <img src="img/logo.png" alt="MEDICOM" class="footer-logo">
+        <p>Comprometidos con la salud y el bienestar integral de tu familia con excelencia médica y profesionalismo.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Enlaces</h4>
+        <ul>
+          <li><a href="index.html#inicio">Inicio</a></li>
+          <li><a href="catalogo.html">Servicios y precios</a></li>
+          <li><a href="nosotros.html">Sobre Nosotros</a></li>
+          <li><a href="blog.html">Blog de Salud</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Atención y Ayuda</h4>
+        <ul>
+          <li><a href="agendar.html">Agendar Citas</a></li>
+          <li><a href="cambiar_cita.html">Consultar mi cita</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+          <li><p><strong>Urgencias:</strong> 24 Horas / 365 días</p></li>
+          <li><p><strong>Consultorios:</strong> Lun - Sáb: 8:00 AM - 8:00 PM</p></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Métodos de Pago</h4>
+        <p style="font-size: 13px; margin-bottom: 8px;">Aceptamos tarjetas de crédito y débito:</p>
+        <div class="payment-methods">
+          <span class="payment-badge">VISA</span>
+          <span class="payment-badge">MASTERCARD</span>
+          <span class="payment-badge">AMEX</span>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Síguenos en</h4>
+        <div class="social-icons">
+          <a href="#" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa fa-facebook"></i></a>
+          <a href="#" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa fa-twitter"></i></a>
+          <a href="#" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa fa-instagram"></i></a>
+          <a href="#" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa fa-youtube"></i></a>
+        </div>
+        <p style="margin-top: 15px;"><strong>Contacto Directo:</strong> (55) 1234-5678</p>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 MEDICOM. Todos los derechos reservados.</p>
+      <p>
+        <a href="docs/terminos-y-condiciones-medicom.pdf" target="_blank" rel="noopener">Términos y Condiciones</a> |
+        <a href="docs/aviso-de-privacidad-medicom.pdf" target="_blank" rel="noopener">Aviso de Privacidad</a>
+      </p>
+    </div>
+  </footer>
+  
+</body>
+</html>

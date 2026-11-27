@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es" ng-app="medicomApp">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog | MEDICOM</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/blog.js"></script>
+
+    <style>
+        .blog-page-body {
+            background-color: #F5F7FA;
+            color: #003366;
+        }
+
+        .blog-page-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .blog-page-title {
+            font-weight: 900;
+            color: #003366;
+            margin: 0;
+        }
+
+        .blog-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .blog-search-input {
+            max-width: 340px;
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 0px;
+            background: #ffffff;
+            color: #003366;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .blog-page-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .blog-page-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .blog-page-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 18px rgba(0, 51, 102, 0.12);
+        }
+    </style>
+</head>
+
+<body class="blog-page-body" ng-controller="MainController">
+
+    <!-- NAVBAR SUPERIOR UNIFICADO CON ANGULARJS -->
+    <nav id="inicio" class="medicom-navbar">
+        <div class="navbar-container">
+
+            <!-- Logo Grande Alineado a la Izquierda -->
+            <div class="logo-container">
+                <a href="index.html#inicio">
+                    <img src="img/logo.png" alt="MEDICOM Logo" class="logo-img">
+                </a>
+            </div>
+
+            <!-- Enlaces de Navegación -->
+            <ul class="nav-links">
+                <li><a href="index.html#inicio">Inicio</a></li>
+
+                <li class="dropdown"
+                    ng-mouseenter="toggleDropdown(true)"
+                    ng-mouseleave="toggleDropdown(false)">
+                    <a href="index.html#servicios" class="dropdown-toggle">
+                        Servicios <span class="caret"></span>
+                    </a>
+
+                    <ul class="dropdown-menu" ng-show="isServicesOpen">
+                        <li ng-repeat="servicio in serviciosList">
+                            <a ng-href="{{servicio.route}}">{{servicio.name}}</a>
+                        </li>
+
+                        <li class="has-submenu"
+                            ng-mouseenter="toggleSubSpecialties(true)"
+                            ng-mouseleave="toggleSubSpecialties(false)">
+                            <a href="javascript:void(0);"
+                               ng-click="toggleSubSpecialties(!isSubSpecialtiesOpen)"
+                               class="submenu-trigger">
+                                Especialidades <i class="fa fa-caret-right"></i>
+                            </a>
+
+                            <ul class="submenu-medicom" ng-show="isSubSpecialtiesOpen">
+                                <li ng-repeat="esp in especialidadesList">
+                                    <a ng-href="{{esp.route}}">{{esp.name}}</a>
+                                </li>
+                                <li><a href="especialidades.html">Ver todas las especialidades</a></li>
+                            </ul>
+                        </li>
+
+                        <li><a href="catalogo.html">Catálogo y precios</a></li>
+                    </ul>
+                </li>
+
+                <li><a href="agendar.html">Agendar citas</a></li>
+                <li><a href="cambiar_cita.html">Mi cita</a></li>
+                <li><a href="blog.html">Blog</a></li>
+                <li><a href="nosotros.html">Nosotros</a></li>
+                <li><a href="nosotros.html#ubicacion">Ubicación</a></li>
+                <li><a href="contacto.html">Contacto</a></li>
+                <li><a href="login.html" class="menu-admin"><i class="fa fa-lock"></i> Administración</a></li>
+            </ul>
+
+        </div>
+    </nav>
+
+    <main class="blog-page-container">
+        <div class="blog-toolbar">
+            <div>
+                <h1 class="blog-page-title">Blog MEDICOM</h1>
+                <p style="margin: 6px 0 0; color: #4a5568;">Datos breves y útiles sobre salud y prevención.</p>
+            </div>
+            <input type="text"
+                   class="blog-search-input"
+                   ng-model="filtroBlog"
+                   placeholder="Buscar por palabra clave...">
+        </div>
+
+        <div class="blog-page-grid">
+            <article class="blog-page-card"
+                     ng-repeat="post in articulosBlog | filter:filtroBlog as resultadosFiltrados">
+                <img ng-src="{{post.imagen}}" alt="Dato ¿Sabías qué?" class="blog-card-img">
+                <div class="blog-card-body">
+                    <p class="blog-card-desc">{{post.descripcion}}</p>
+                </div>
+            </article>
+        </div>
+
+        <p ng-if="filtroBlog && resultadosFiltrados.length === 0"
+           style="text-align: center; padding: 30px 0; color: #4a5568;">
+            No hay tarjetas que coincidan con "{{filtroBlog}}".
+        </p>
+    </main>
+
+    <!-- PIE DE PÁGINA (FOOTER) INSTITUCIONAL -->
+    <footer id="contacto" class="medicom-footer">
+        <div class="footer-container">
+
+            <!-- Columna 1: Marca e Información general -->
+            <div class="footer-col brand-col">
+                <img src="img/logo.png" alt="MEDICOM Logo" class="footer-logo">
+                <p>Comprometidos con la salud y el bienestar integral de tu familia con excelencia médica y
+                    profesionalismo.</p>
+            </div>
+
+            <!-- Columna 2: Enlaces Rápidos -->
+            <div class="footer-col">
+                <h4>Enlaces</h4>
+                <ul>
+                    <li><a href="index.html#inicio">Inicio</a></li>
+                    <li><a href="index.html#servicios">Servicios Médicos</a></li>
+                    <li><a href="nosotros.html">Sobre Nosotros</a></li>
+                    <li><a href="blog.html">Blog de Salud</a></li>
+                </ul>
+            </div>
+
+            <!-- Columna 3: Horarios y Preguntas Frecuentes -->
+            <div class="footer-col">
+                <h4>Atención y Ayuda</h4>
+                <ul>
+                    
+                    <li><a href="index.html#seccion-agendar">Agendar Citas</a></li>
+                    <li>
+                        <p><strong>Urgencias:</strong> 24 Horas / 365 días</p>
+                    </li>
+                    <li>
+                        <p><strong>Consultorios:</strong> Lun - Sáb: 8:00 AM - 8:00 PM</p>
+                    </li>
+                </ul>
+            </div>
+
+            
+            <div class="footer-col">
+                <h4>Métodos de Pago</h4>
+                <p style="font-size: 13px; margin-bottom: 8px;">Aceptamos tarjetas de crédito y débito:</p>
+                <div class="payment-methods">
+                    <span class="payment-badge">VISA</span>
+                    <span class="payment-badge">MASTERCARD</span>
+                    <span class="payment-badge">AMEX</span>
+                </div>
+            </div>
+
+            
+            <div class="footer-col">
+                <h4>Síguenos en</h4>
+                <div class="social-icons">
+                    <a href="#" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa fa-facebook"></i></a>
+                    <a href="#" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa fa-twitter"></i></a>
+                    <a href="#" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa fa-instagram"></i></a>
+                    <a href="#" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa fa-youtube"></i></a>
+                </div>
+                <p style="margin-top: 15px;"><strong>Contacto Directo:</strong> (55) 1234-5678</p>
+            </div>
+
+        </div>
+
+        <!-- Barra inferior de Copyright -->
+        <div class="footer-bottom">
+            <p>&copy; 2026 MEDICOM. Todos los derechos reservados.</p>
+            <p><a href="docs/terminos-y-condiciones-medicom.pdf" target="_blank" rel="noopener"
+                 style="color: rgba(245, 247, 250, 0.7); text-decoration: none;">Términos y
+                    Condiciones</a> | <a href="docs/aviso-de-privacidad-medicom.pdf" target="_blank" rel="noopener"
+                    style="color: rgba(245, 247, 250, 0.7); text-decoration: none;">Aviso de Privacidad</a></p>
+        </div>
+    </footer>
+
+
+</body>
+
+</html>

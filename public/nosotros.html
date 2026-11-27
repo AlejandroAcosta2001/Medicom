@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es" ng-app="medicomApp">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosotros | MEDICOM</title>
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        .nosotros-body {
+            background-color: #ffffff;
+            color: #333333;
+        }
+
+        .nosotros-hero {
+            background-color: #F5F7FA;
+            padding: 50px 20px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .nosotros-hero h1 {
+            font-weight: 900;
+            color: #003366;
+            font-size: 32px;
+            margin: 0 0 12px 0;
+        }
+
+        .nosotros-hero p {
+            max-width: 780px;
+            margin: 0 auto;
+            font-size: 15px;
+            color: #333333;
+        }
+
+        .nosotros-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        .nosotros-bloque {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 0px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .nosotros-bloque h2 {
+            font-weight: 900;
+            color: #003366;
+            font-size: 22px;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .mv-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .mv-card {
+            background-color: #F5F7FA;
+            border: 1px solid #e5e7eb;
+            border-radius: 0px;
+            padding: 30px;
+        }
+
+        .mv-card h2 {
+            font-weight: 900;
+            color: #003366;
+            font-size: 22px;
+            margin-top: 0;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mv-card h2 i {
+            color: #00AEEF;
+            font-size: 20px;
+        }
+
+        .mv-card p {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #333333;
+            margin: 0;
+        }
+
+        .decalogo-subtitulo {
+            font-size: 14px;
+            line-height: 1.65;
+            color: #4a5568;
+            margin-bottom: 24px;
+            max-width: 820px;
+        }
+
+        .decalogo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .valor-item {
+            background-color: #F5F7FA;
+            border: 1px solid #e2e8f0;
+            border-radius: 0px;
+            padding: 20px;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .valor-item:hover {
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+        }
+
+        .valor-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .valor-numero {
+            background-color: #003366;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 3px 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .valor-titulo {
+            font-weight: 800;
+            font-size: 16px;
+            color: #003366;
+            margin: 0;
+        }
+
+        .valor-desc {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #333333;
+            margin: 0;
+        }
+
+        .ubicacion-info-box {
+            background-color: #F5F7FA;
+            border: 1px solid #e2e8f0;
+            border-radius: 0px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body class="nosotros-body" ng-controller="MainController">
+
+    
+    <nav id="inicio" class="medicom-navbar">
+        <div class="navbar-container">
+
+            
+            <div class="logo-container">
+                <a href="index.html#inicio">
+                    <img src="img/logo.png" alt="MEDICOM Logo" class="logo-img">
+                </a>
+            </div>
+
+            
+            <ul class="nav-links">
+                <li><a href="index.html#inicio">Inicio</a></li>
+
+                <li class="dropdown"
+                    ng-mouseenter="toggleDropdown(true)"
+                    ng-mouseleave="toggleDropdown(false)">
+                    <a href="index.html#servicios" class="dropdown-toggle">
+                        Servicios <span class="caret"></span>
+                    </a>
+
+                    <ul class="dropdown-menu" ng-show="isServicesOpen">
+                        <li ng-repeat="servicio in serviciosList">
+                            <a ng-href="{{servicio.route}}">{{servicio.name}}</a>
+                        </li>
+
+                        <li class="has-submenu"
+                            ng-mouseenter="toggleSubSpecialties(true)"
+                            ng-mouseleave="toggleSubSpecialties(false)">
+                            <a href="javascript:void(0);"
+                               ng-click="toggleSubSpecialties(!isSubSpecialtiesOpen)"
+                               class="submenu-trigger">
+                                Especialidades <i class="fa fa-caret-right"></i>
+                            </a>
+
+                            <ul class="submenu-medicom" ng-show="isSubSpecialtiesOpen">
+                                <li ng-repeat="esp in especialidadesList">
+                                    <a ng-href="{{esp.route}}">{{esp.name}}</a>
+                                </li>
+                                <li><a href="especialidades.html">Ver todas las especialidades</a></li>
+                            </ul>
+                        </li>
+
+                        <li><a href="catalogo.html">Catálogo y precios</a></li>
+                    </ul>
+                </li>
+
+                <li><a href="agendar.html">Agendar citas</a></li>
+                <li><a href="cambiar_cita.html">Mi cita</a></li>
+                <li><a href="blog.html">Blog</a></li>
+                <li><a href="nosotros.html">Nosotros</a></li>
+                <li><a href="nosotros.html#ubicacion">Ubicación</a></li>
+                <li><a href="contacto.html">Contacto</a></li>
+                <li><a href="login.html" class="menu-admin"><i class="fa fa-lock"></i> Administración</a></li>
+            </ul>
+
+        </div>
+    </nav>
+
+    
+    <section class="nosotros-hero">
+        <h1>Conoce a MEDICOM</h1>
+        <p>Comprometidos con ofrecer atención médica integral, diagnósticos confiables y un trato humano para toda la
+            familia.</p>
+    </section>
+
+    
+    <main class="nosotros-main">
+
+        
+        <section id="quienes-somos" class="nosotros-bloque">
+            <h2>¿Quiénes somos?</h2>
+            <p style="font-size: 15px; line-height: 1.7; margin: 0;">
+                En <strong>MEDICOM</strong> somos una institución dedicada al cuidado integral de la salud, donde
+                integramos consultas de medicina general, atención de urgencias, estudios de laboratorio e imagenología
+                y especialidades médicas bajo un mismo techo. Trabajamos con un enfoque humano y cercano para brindar a
+                cada paciente y su familia orientación clara, diagnósticos oportunos y seguimiento médico confiable.
+            </p>
+        </section>
+
+        
+        <section id="mision-vision" class="mv-grid">
+            <article class="mv-card">
+                <h2><i class="fa fa-heartbeat"></i> Misión</h2>
+                <p>
+                    Brindar atención médica integral, oportuna y humana a cada paciente y su familia, combinando calidez
+                    en el trato, criterio clínico sólido y servicios de diagnóstico confiables en un mismo lugar.
+                </p>
+            </article>
+
+            <article class="mv-card vision">
+                <h2><i class="fa fa-eye"></i> Visión</h2>
+                <p>
+                    Consolidarnos como una institución médica de confianza referente en atención cercana y resolutiva,
+                    reconocida por acompañar el bienestar de las familias a lo largo de todas las etapas de la vida.
+                </p>
+            </article>
+        </section>
+
+       
+        <section id="valores" class="nosotros-bloque">
+            <h2>Decálogo de Valores</h2>
+            <p class="decalogo-subtitulo">
+                Principios que guían cada consulta, estudio y atención dentro de <strong>MEDICOM</strong> para cuidar a
+                nuestros pacientes con cercanía y responsabilidad clínica.
+            </p>
+
+            <div class="decalogo-grid">
+                <article class="valor-item">
+                    <div class="valor-header">
+                        <span class="valor-numero">01</span>
+                        <h3 class="valor-titulo">Humanidad</h3>
+                    </div>
+                    <p class="valor-desc">Escuchamos y acompañamos a cada paciente y a su familia con calidez y
+                        sensibilidad en momentos de vulnerabilidad.</p>
+                </article>
+
+                <article class="valor-item">
+                    <div class="valor-header">
+                        <span class="valor-numero">02</span>
+                        <h3 class="valor-titulo">Respeto y dignidad</h3>
+                    </div>
+                    <p class="valor-desc">Tratamos a todas las personas con equidad, empatía y consideración, sin
+                        distinciones.</p>
+                </article>
+
+                <article class="valor-item">
+                    <div class="valor-header">
+                        <span class="valor-numero">03</span>
+                        <h3 class="valor-titulo">Ética médica</h3>
+                    </div>
+                    <p class="valor-desc">Actuamos con rectitud profesional, priorizando siempre el bienestar del
+                        paciente por encima de cualquier otro interés.</p>
+                </article>
+
+                <article class="valor-item">
+                    <div class="valor-header">
+                        <span class="valor-numero">04</span>
+                        <h3 class="valor-titulo">Confidencialidad</h3>
+                    </div>
+                    <p class="valor-desc">Protegemos con rigor la privacidad de los datos personales y el expediente
+                        clínico de quienes confían en nosotros.</p>
+                </article>
+
+                <article class="valor-item">
+                    <div class="valor-header">
+                        <span class="valor-numero">05</span>
+                        <h3 class="valor-titulo">Vocación de servicio</h3>
+                    </div>
+                    <p class="valor-desc">Brindamos atención dispuesta y cercana, procurando que cada visita sea clara y
+                        resolutiva.</p>
+                </article>
+
+                <article class="valor-item">
+                    <div class="valor-header">
+                        <span class="valor-numero">06</span>
+                        <h3 class="valor-titulo">Calidad clínica</h3>
+                    </div>
+                    <p class="valor-desc">Sostenemos nuestros procedimientos y criterios médicos bajo estándares de
+                        cuidado responsables y actualizados.</p>
+                </article>
+
+                <article class="valor-item">
+                    <div class="valor-header">
+                        <span class="valor-numero">07</span>
+                        <h3 class="valor-titulo">Precisión diagnóstica</h3>
+                    </div>
+                    <p class="valor-desc">Promovemos estudios e interpretaciones confiables en laboratorio e
+                        imagenología para respaldar decisiones médicas acertadas.</p>
+                </article>
+
+                <article class="valor-item">
+                    <div class="valor-header">
+                        <span class="valor-numero">08</span>
+                        <h3 class="valor-titulo">Oportunidad</h3>
+                    </div>
+                    <p class="valor-desc">Respondemos con agilidad y sentido de urgencia cuando el tiempo es
+                        determinante para la salud.</p>
+                </article>
+
+                <article class="valor-item">
+                    <div class="valor-header">
+                        <span class="valor-numero">09</span>
+                        <h3 class="valor-titulo">Trabajo en equipo</h3>
+                    </div>
+                    <p class="valor-desc">Coordinamos médicos generales, especialistas, enfermería y personal operativo
+                        para dar continuidad a cada caso.</p>
+                </article>
+
+                <article class="valor-item">
+                    <div class="valor-header">
+                        <span class="valor-numero">10</span>
+                        <h3 class="valor-titulo">Mejora continua</h3>
+                    </div>
+                    <p class="valor-desc">Revisamos y perfeccionamos día a día nuestros procesos y trato para ofrecer
+                        una experiencia médica cada vez más confiable.</p>
+                </article>
+            </div>
+        </section>
+
+        
+        <section id="ubicacion" class="nosotros-bloque">
+            <div class="row">
+                <!-- Información de la dirección -->
+                <div class="col-md-4" style="margin-bottom: 20px;">
+                    <h2>Nuestra Ubicación</h2>
+                    <p style="font-size: 14px; line-height: 1.6; color: #333333;">
+                        Visítanos en nuestras instalaciones principales, con fácil acceso y atención personalizada.
+                    </p>
+                    <div class="ubicacion-info-box">
+                        <p style="margin: 0 0 8px 0; font-weight: 700; color: #003366;">
+                            <i class="fa fa-map-marker" style="color: #00AEEF; margin-right: 6px;"></i> Dirección:
+                        </p>
+                        <p style="margin: 0 0 12px 0; font-size: 13px;">
+                            Av. Victoria 174, Col. Industrial,<br>
+                            Gustavo A. Madero, 07800<br>
+                            Ciudad de México, CDMX
+                        </p>
+                        <p style="margin: 0; font-size: 13px;">
+                            <strong><i class="fa fa-clock-o" style="color: #00AEEF; margin-right: 6px;"></i>
+                                Horario:</strong><br>
+                            Urgencias 24/7 | Consultorios Lun - Sáb 8:00 a 20:00 hrs
+                        </p>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Av.+Victoria+174,+Industrial,+Gustavo+A.+Madero,+07800+Ciudad+de+M%C3%A9xico,+CDMX"
+                        target="_blank" rel="noopener" class="btn"
+                        style="margin-top: 15px; background-color: #003366; color: #ffffff; border-radius: 0px; font-weight: 700; font-size: 13px; padding: 10px 18px;">
+                        Cómo llegar <i class="fa fa-external-link" style="margin-left: 5px;"></i>
+                    </a>
+                </div>
+
+                
+                <div class="col-md-8">
+                    <div id="mapa-medicom" style="width: 100%; height: 360px; border: 1px solid #cbd5e1; z-index: 1;">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    
+    <footer id="contacto" class="medicom-footer">
+        <div class="footer-container">
+
+            
+            <div class="footer-col brand-col">
+                <img src="img/logo.png" alt="MEDICOM Logo" class="footer-logo">
+                <p>Comprometidos con la salud y el bienestar integral de tu familia con excelencia médica y
+                    profesionalismo.</p>
+            </div>
+
+            
+            <div class="footer-col">
+                <h4>Enlaces</h4>
+                <ul>
+                    <li><a href="index.html#inicio">Inicio</a></li>
+                    <li><a href="index.html#servicios">Servicios Médicos</a></li>
+                    <li><a href="nosotros.html">Sobre Nosotros</a></li>
+                    <li><a href="blog.html">Blog de Salud</a></li>
+                </ul>
+            </div>
+
+            
+            <div class="footer-col">
+                <h4>Atención y Ayuda</h4>
+                <ul>
+                    
+                    <li><a href="index.html#seccion-agendar">Agendar Citas</a></li>
+                    <li>
+                        <p><strong>Urgencias:</strong> 24 Horas / 365 días</p>
+                    </li>
+                    <li>
+                        <p><strong>Consultorios:</strong> Lun - Sáb: 8:00 AM - 8:00 PM</p>
+                    </li>
+                </ul>
+            </div>
+
+           
+            <div class="footer-col">
+                <h4>Métodos de Pago</h4>
+                <p style="font-size: 13px; margin-bottom: 8px;">Aceptamos tarjetas de crédito y débito:</p>
+                <div class="payment-methods">
+                    <span class="payment-badge">VISA</span>
+                    <span class="payment-badge">MASTERCARD</span>
+                    <span class="payment-badge">AMEX</span>
+                </div>
+            </div>
+
+            
+            <div class="footer-col">
+                <h4>Síguenos en</h4>
+                <div class="social-icons">
+                    <a href="#" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa fa-facebook"></i></a>
+                    <a href="#" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa fa-twitter"></i></a>
+                    <a href="#" target="_blank" rel="noopener" aria-label="Instagram"><i
+                            class="fa fa-instagram"></i></a>
+                    <a href="#" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa fa-youtube"></i></a>
+                </div>
+                <p style="margin-top: 15px;"><strong>Contacto Directo:</strong> (55) 1234-5678</p>
+            </div>
+
+        </div>
+
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 MEDICOM. Todos los derechos reservados.</p>
+            <p><a href="docs/terminos-y-condiciones-medicom.pdf" target="_blank" rel="noopener"
+                 style="color: rgba(245, 247, 250, 0.7); text-decoration: none;">Términos y
+                    Condiciones</a> | <a href="docs/aviso-de-privacidad-medicom.pdf" target="_blank" rel="noopener"
+                    style="color: rgba(245, 247, 250, 0.7); text-decoration: none;">Aviso de Privacidad</a></p>
+        </div>
+    </footer>
+
+    
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/blog.js"></script>
+
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var coordsMedicom = [19.4765, -99.1238];
+
+            var mapa = L.map('mapa-medicom', {
+                center: coordsMedicom,
+                zoom: 16,
+                scrollWheelZoom: false
+            });
+
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles &copy; Esri',
+                maxZoom: 19
+            }).addTo(mapa);
+
+            var marcador = L.marker(coordsMedicom).addTo(mapa);
+            marcador.bindPopup(
+                '<div style="font-family: Montserrat, sans-serif; color: #003366;">' +
+                '<strong style="font-size: 14px;">MEDICOM</strong><br>' +
+                '<span style="font-size: 12px; color: #333;">Av. Victoria 174, Col. Industrial,<br>Gustavo A. Madero, 07800 CDMX</span>' +
+                '</div>'
+            ).openPopup();
+
+            mapa.on('click', function () {
+                mapa.scrollWheelZoom.enable();
+            });
+        });
+    </script>
+</body>
+
+</html>
